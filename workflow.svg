@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="648" height="368" viewBox="0 0 648 368" role="img" aria-labelledby="title desc">
+  <title id="title">SoS-Bench 诊断与评测流程</title>
+  <desc id="desc">执行轨迹和组件日志进入 SoS-Diag，输出受困区间、M 类行为及 C 类根因，交由评分器评估。</desc>
+  <defs>
+    <linearGradient id="canvas" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#183b2d"/>
+      <stop offset="1" stop-color="#0c231a"/>
+    </linearGradient>
+    <radialGradient id="center-light">
+      <stop stop-color="#447a58" stop-opacity=".39"/>
+      <stop offset="1" stop-color="#447a58" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".85" fill="#c4e5cb" opacity=".16"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M1 1L7 4L1 7" fill="none" stroke="#a6d3ae" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text { font-family: "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .heading { fill: #d2e8d5; font: 600 23px Georgia, "Songti SC", serif; }
+      .node-title { fill: #f0f8ee; font-size: 26px; font-weight: 600; }
+      .note { fill: #c2e1c8; font-size: 17px; }
+      .node-box { fill: #17372a; stroke: #50715c; stroke-width: 1.2; }
+      .edge { stroke: #a6d3ae; stroke-width: 1.5; fill: none; }
+    </style>
+  </defs>
+  <rect width="648" height="368" fill="url(#canvas)" data-graph-role="decoration"/>
+  <ellipse cx="316" cy="193" rx="310" ry="173" fill="url(#center-light)" data-graph-role="decoration"/>
+  <rect x="23" y="77" width="602" height="266" fill="url(#grid)" data-graph-role="decoration"/>
+  <path d="M35 71H613" stroke="#537460" opacity=".65" data-graph-role="decoration"/>
+  <text x="35" y="49" class="heading">诊断与评测流程</text>
+
+  <path d="M175 128H203V187H238" class="edge" marker-end="url(#arrow)" data-graph-role="edge" data-source="trace" data-target="diagnosis"/>
+  <path d="M175 273H203V213H238" class="edge" marker-end="url(#arrow)" data-graph-role="edge" data-source="logs" data-target="diagnosis"/>
+  <path d="M410 200H472" class="edge" marker-end="url(#arrow)" data-graph-role="edge" data-source="diagnosis" data-target="score"/>
+  <circle cx="175" cy="128" r="3.5" fill="#cae5cc" data-graph-role="decoration" data-owner="trace"/>
+  <circle cx="175" cy="273" r="3.5" fill="#cae5cc" data-graph-role="decoration" data-owner="logs"/>
+  <circle cx="410" cy="200" r="3.5" fill="#cae5cc" data-graph-role="decoration" data-owner="diagnosis"/>
+
+  <g id="trace" data-graph-role="node">
+    <rect x="35" y="98" width="140" height="60" rx="7" class="node-box"/>
+    <text x="105" y="137" text-anchor="middle" class="node-title">执行轨迹</text>
+  </g>
+  <g id="logs" data-graph-role="node">
+    <rect x="35" y="243" width="140" height="60" rx="7" class="node-box"/>
+    <text x="105" y="282" text-anchor="middle" class="node-title">组件日志</text>
+  </g>
+  <g id="diagnosis" data-graph-role="node">
+    <rect x="238" y="153" width="172" height="94" rx="8" fill="#24523b" stroke="#91bd98" stroke-width="1.4"/>
+    <text x="324" y="194" text-anchor="middle" class="node-title">SoS-Diag</text>
+    <text x="324" y="222" text-anchor="middle" class="note">区间 · 行为 · 根因</text>
+  </g>
+  <g id="score" data-graph-role="node">
+    <rect x="472" y="163" width="141" height="74" rx="7" class="node-box"/>
+    <text x="542.5" y="194" text-anchor="middle" class="node-title">评分器</text>
+    <text x="542.5" y="219" text-anchor="middle" class="note">SoS-Bench</text>
+  </g>
+</svg>

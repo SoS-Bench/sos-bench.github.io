@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SoS-Bench 智能体受困诊断基准的公开研究路线图、阶段交付与推进日志。">
+  <meta name="theme-color" content="#f8f8f3">
+  <title>SoS-Bench · 智能体受困诊断基准</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="wordmark" href="#" aria-label="SoS-Bench 首页"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SoS-Bench</a>
+      <nav aria-label="主导航">
+        <a href="#roadmap">研究排期</a>
+        <a href="#milestones">阶段产出</a>
+        <a href="#updates">推进日志</a>
+      </nav>
+      <a class="org-link" href="https://github.com/SoS-Bench">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <section class="hero" aria-labelledby="project-title">
+      <div class="hero-copy">
+        <h1 id="project-title">SoS-Bench</h1>
+        <p class="hero-subtitle">智能体受困诊断基准</p>
+        <p class="hero-description">用执行轨迹和组件日志定位智能体何时受困、表现为何，以及系统中的什么因素导致了受困。</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#roadmap">查看研究排期</a>
+          <a class="text-link" href="#updates">阅读推进日志</a>
+        </div>
+      </div>
+      <figure class="workflow">
+        <img src="workflow.svg" width="648" height="368" alt="SoS-Bench 研究流程。执行轨迹和组件日志进入 SoS-Diag，输出受困区间、M 类行为和 C 类根因，再通过 SoS-Bench 评分器评估诊断结果。">
+      </figure>
+    </section>
+
+    <section class="section" id="roadmap" aria-labelledby="roadmap-title">
+      <div class="section-header">
+        <h2 id="roadmap-title">研究排期</h2>
+        <p>2026 年 12 月 – 2027 年 1 月</p>
+      </div>
+      <div class="roadmap-scroll" tabindex="0" role="region" aria-label="研究排期图，可横向滚动">
+        <table class="roadmap">
+          <caption class="sr-only">五条研究工作线与 M1 到 M4 的计划周期</caption>
+          <colgroup><col class="work-col"></colgroup>
+          <colgroup span="2"></colgroup>
+          <colgroup span="2"></colgroup>
+          <thead>
+            <tr class="month-row">
+              <th rowspan="2" scope="col" class="work-heading">研究工作线</th>
+              <th colspan="2" scope="colgroup">2026 年 12 月</th>
+              <th colspan="2" scope="colgroup">2027 年 1 月</th>
+            </tr>
+            <tr class="phase-row">
+              <th scope="col"><a href="#m1"><strong>M1</strong><span aria-label="12 月 1 日至 15 日">1–15 日</span></a></th>
+              <th scope="col"><a href="#m2"><strong>M2</strong><span aria-label="12 月 16 日至 31 日">16–31 日</span></a></th>
+              <th scope="col"><a href="#m3"><strong>M3</strong><span aria-label="1 月 1 日至 15 日">1–15 日</span></a></th>
+              <th scope="col"><a href="#m4"><strong>M4</strong><span aria-label="1 月 16 日至 31 日">16–31 日</span></a></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">分类与归因</th><td><span class="bar bar-early" aria-label="M1 前期"></span></td><td></td><td></td><td></td></tr>
+            <tr><th scope="row">数据采集与标注</th><td colspan="3"><span class="bar" aria-label="M1 至 M3"></span></td><td></td></tr>
+            <tr><th scope="row">基准与评分器</th><td></td><td colspan="2"><span class="bar" aria-label="M2 至 M3"></span></td><td></td></tr>
+            <tr><th scope="row">SoS-Diag</th><td></td><td></td><td><span class="bar" aria-label="M3"></span></td><td></td></tr>
+            <tr><th scope="row">组件改进与验证</th><td></td><td></td><td></td><td><span class="bar" aria-label="M4"></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section milestones" id="milestones" aria-labelledby="milestones-title">
+      <div class="section-header">
+        <h2 id="milestones-title">阶段产出</h2>
+        <button class="toggle-all" type="button" hidden>展开全部</button>
+      </div>
+
+      <details class="milestone" id="m1" open>
+        <summary>
+          <span class="phase-code">M1</span>
+          <span class="milestone-name">数据采集与标注流程</span>
+          <time datetime="2026-12-15">12 月 15 日</time>
+          <span class="disclosure" aria-hidden="true"></span>
+        </summary>
+        <div class="milestone-content">
+          <p class="target">目标交付 · 打通核心轨迹采集与标注流程</p>
+          <ol class="deliverables">
+            <li><h3>SoS-Bench 轨迹采集矩阵</h3><p>记录 Benchmark、Agent 框架、LLM 版本、任务数量、已采集轨迹数量及采集进度。</p></li>
+            <li><h3>Agent 系统运行日志完整性检查报告</h3><p>汇总不同 Agent 框架的组件日志覆盖、缺失信息和可观测性限制。</p></li>
+            <li><h3>统一轨迹数据格式及转换工具</h3><p>提供标准化轨迹 Schema、转换工具和标准轨迹样例。</p></li>
+            <li><h3>SoS-Bench Trapping 标注手册</h3><p>包含更新后的 Taxonomy、M/C 分类、根因判定依据，以及 20–30 条有代表性的人工精标案例。</p></li>
+          </ol>
+        </div>
+      </details>
+
+      <details class="milestone" id="m2">
+        <summary>
+          <span class="phase-code">M2</span>
+          <span class="milestone-name">基准建设与评分器</span>
+          <time datetime="2026-12-31">12 月 31 日</time>
+          <span class="disclosure" aria-hidden="true"></span>
+        </summary>
+        <div class="milestone-content">
+          <p class="target">目标版本 · SoS-Bench v0.9 / 评分器 v0.1</p>
+          <ol class="deliverables">
+            <li><h3>SoS-Bench 数据集初版</h3><p>包括阶段性筛选与标注的轨迹、结构化 Ground Truth 和 Dev/Test 划分。</p></li>
+            <li><h3>SoS-Bench 数据集统计表</h3><p>统计 Benchmark、Agent 框架、LLM、任务是否成功、受困状态及 M/C 类型的数量与分布。</p></li>
+            <li><h3>SoS-Bench 评分器设计方案</h3><p>说明评分公式、各维度规则、权重与特殊情况处理机制。</p></li>
+          </ol>
+        </div>
+      </details>
+
+      <details class="milestone" id="m3">
+        <summary>
+          <span class="phase-code">M3</span>
+          <span class="milestone-name">诊断方法与评测</span>
+          <time datetime="2027-01-15">1 月 15 日</time>
+          <span class="disclosure" aria-hidden="true"></span>
+        </summary>
+        <div class="milestone-content">
+          <p class="target">目标版本 · SoS-Bench v1.0 / SoS-Diag v1.0</p>
+          <ol class="deliverables">
+            <li><h3>SoS-Bench 数据集优化版本</h3><p>完成主要数据筛选、人工审核、争议样本仲裁和稀有 M/C 类型补充。</p></li>
+            <li><h3>SoS-Diag 方法设计与初步测试报告</h3><p>给出方法架构图、诊断流程、典型诊断案例和初步评测结果。</p></li>
+            <li><h3>SoS-Bench 数据集统计与分析报告</h3><p>分析数据覆盖度、标注一致性、组件根因可信度和不同 Agent 系统的受困现象。</p></li>
+          </ol>
+        </div>
+      </details>
+
+      <details class="milestone" id="m4">
+        <summary>
+          <span class="phase-code">M4</span>
+          <span class="milestone-name">系统改进与验证</span>
+          <time datetime="2027-01-31">1 月 31 日</time>
+          <span class="disclosure" aria-hidden="true"></span>
+        </summary>
+        <div class="milestone-content">
+          <p class="target">目标交付 · 组件改进闭环验证与论文前四章初稿</p>
+          <ol class="deliverables">
+            <li><h3>实验一主结果表</h3><p>比较不同 LLM 与五组诊断方法在 SoS-Bench 上的综合得分和各维度评测结果。</p></li>
+            <li><h3>实验一分析报告</h3><p>分析不同模型的诊断能力和典型错误诊断案例。</p></li>
+            <li><h3>实验二主结果表</h3><p>对比不同系统改进方法的任务成功率、受困发生率等指标。</p></li>
+            <li><h3>实验二分析报告</h3><p>呈现组件修改前后的性能差异、受困行为变化、典型改进案例及负面影响。</p></li>
+          </ol>
+        </div>
+      </details>
+    </section>
+
+    <section class="section updates" id="updates" aria-labelledby="updates-title">
+      <div class="section-header"><h2 id="updates-title">推进日志</h2></div>
+      <article class="update">
+        <time datetime="2026-12-02">2026.12.02</time>
+        <div><h3>复核 τ-Banking 首批 ReAct 轨迹</h3><p>逐步复核 10 条轨迹，记录退出条件多次成立后仍继续检索的局部受困案例，作为标注手册的候选样例。</p></div>
+      </article>
+      <article class="update">
+        <time datetime="2026-12-01">2026.12.01</time>
+        <div><h3>完成 τ-Banking 首轮对照运行</h3><p>在 97 道银行任务上运行 Codex 和 ReAct + ACON，汇总任务结果与工具调用记录，供后续轨迹筛选和受困分析。</p></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="shell footer"><a href="#">SoS-Bench</a><a href="https://github.com/SoS-Bench">GitHub 组织</a></footer>
+  <script src="site.js" defer></script>
+</body>
+</html>
