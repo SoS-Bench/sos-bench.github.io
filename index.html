@@ -16,6 +16,7 @@
       <nav aria-label="主导航">
         <a href="#roadmap">研究排期</a>
         <a href="#milestones">阶段产出</a>
+        <a href="#collection">采集与选型</a>
         <a href="#updates">推进日志</a>
       </nav>
       <a class="org-link" href="https://github.com/SoS-Bench">GitHub</a>
@@ -89,7 +90,7 @@
         <div class="milestone-content">
           <p class="target">目标交付 · 打通核心轨迹采集与标注流程</p>
           <ol class="deliverables">
-            <li><h3>SoS-Bench 轨迹采集矩阵</h3><p>记录 Benchmark、Agent 框架、LLM 版本、任务数量、已采集轨迹数量及采集进度。</p></li>
+            <li><h3>SoS-Bench 轨迹采集矩阵</h3><p>记录 Benchmark、Agent 框架、LLM 版本、任务数量、已采集轨迹数量及采集进度。</p><a class="deliverable-link" href="#collection">查看采集选型与适配矩阵</a></li>
             <li><h3>Agent 系统运行日志完整性检查报告</h3><p>汇总不同 Agent 框架的组件日志覆盖、缺失信息和可观测性限制。</p></li>
             <li><h3>统一轨迹数据格式及转换工具</h3><p>提供标准化轨迹 Schema、转换工具和标准轨迹样例。</p></li>
             <li><h3>SoS-Bench Trapping 标注手册</h3><p>包含更新后的 Taxonomy、M/C 分类、根因判定依据，以及 20–30 条有代表性的人工精标案例。</p></li>
@@ -150,8 +151,67 @@
       </details>
     </section>
 
+    <section class="section research" id="collection" aria-labelledby="collection-title">
+      <div class="section-header"><h2 id="collection-title">采集与架构选型</h2><p>选型记录 · 2026.12.09</p></div>
+      <div class="research-nav" aria-label="采集选型目录"><a href="#benchmarks">Benchmark</a><a href="#architecture">Agent 架构</a><a href="#compatibility">适配矩阵</a><a href="#collection-plans">采集方案</a></div>
+      <p class="research-intro">以单 Agent 在线多轮交互为采集范围，围绕 Knowledge、Memory、Tools、Harness 与 LLM 五类组件开展受困诊断与修复验证。采集数量结合 Demo 联调与轨迹质量确定。</p>
+      <h3 class="research-heading" id="benchmarks">Benchmark 与任务组成</h3>
+      <div class="benchmark-list">
+        <details class="research-detail"><summary><strong>τ-Banking</strong><span>核心基准 · 97 道任务</span></summary><div class="research-body"><p>多轮银行客服与业务规则遵守。通过检索 698 篇规则文档、发现工具并与用户模拟器协作，完成查询、核验及数据库变更。</p><dl><dt>任务组成</dt><dd>DB 87 题，ACTION 9 题，DB+NL_ASSERTION 1 题（task_102）。含用户侧工具 49 题，仅 Agent 侧工具 48 题；需身份核验 81 题，无需核验 16 题。按标准动作数分为 1–2 步 15 题、3–4 步 15 题、5 步以上 67 题。</dd><dt>离线评测</dt><dd>按数据库最终状态与标准动作匹配判分，task_102 另做自然语言断言校验。</dd><dt>选型出处</dt><dd>τ-bench 分支 · tau2-bench / banking_knowledge</dd></dl></div></details>
+        <details class="research-detail"><summary><strong>RCA200</strong><span>核心基准 · 200 道案例</span></summary><div class="research-body"><p>工业微服务运维排障。多步检索日志、监控指标、调用链与服务拓扑，在关联噪声中排除干扰假设，定位故障类别与根因实体。</p><dl><dt>任务组成</dt><dd>包含单实体根因与多实体根因组。</dd><dt>离线评测</dt><dd>本地确定性精确匹配，分别评估故障类别及出现次数（FT）、根因实体类型与名称（RCL）和联合指标（Joint）。</dd><dt>选型出处</dt><dd>组内工业微服务故障根因定位基准</dd></dl></div></details>
+        <details class="research-detail"><summary><strong>BrowseComp-Plus</strong><span>候选扩展 · 830 道查询</span></summary><div class="research-body"><p>离线多跳信息检索与推理。以固定网页语料替代实时搜索，通过 search / get_document 进行多轮检索与证据交叉验证。</p><dl><dt>任务组成</dt><dd>固定语料包含 100,195 篇网页，篇均约 5,179 词，BM25 索引约 2.02 GiB。查询附 gold_docs 与 hard negatives。领域包括科技 17.2%、历史 17.0%、通用/其他 15.2%、影视 12.3%、艺术 8.7%、体育 8.6%、音乐 8.2%、政治 6.8%、游戏约 6%。</dd><dt>离线评测</dt><dd>短答案采用本地/API 等价性二值比对，检索过程程序化校验 gold_docs 命中。</dd><dt>选型出处</dt><dd>文档标注 ACL 2026 Main · texttron/BrowseComp-Plus</dd></dl></div></details>
+        <details class="research-detail"><summary><strong>AppWorld</strong><span>候选扩展 · 跨应用操作</span></summary><div class="research-body"><p>本地多应用数字生活沙盒，涉及 9 个日常应用、457 个 API 和约 100 位虚拟用户的关联数据库。先查 API 文档，再完成跨应用操作。</p><dl><dt>任务组成</dt><dd>原文总体结构为 250 个场景 × 3 个变体，共 750 题；所列划分为 train 90 题/30 场景、dev 57 题/19 场景、test_normal 168 题/56 场景、test_challenge 417 题/139 场景。挑战集引入 Amazon、Gmail；难度分 Level 1（约 36 场景）、Level 2（约 79 场景）、Level 3（约 91 场景）。总体规模与所列划分合计 732 题的差异待核对。</dd><dt>离线评测</dt><dd>本地 Python 数据库最终状态单元测试，并检测意外副作用，输出 TGC / SGC。</dd><dt>选型出处</dt><dd>文档标注 ACL 2024 Best Resource</dd></dl></div></details>
+        <details class="research-detail"><summary><strong>Terminal-Bench 4.1</strong><span>候选扩展 · 66 道任务</span></summary><div class="research-body"><p>独立 Linux 容器中的长程终端实操，依据 instruction.md，通过 Shell 完成开发调试、编译构建、系统运维、科学计算与安全修补。</p><dl><dt>任务组成</dt><dd>选型文档记录 v4.1.0 的 66 道任务，覆盖软件工程、机器学习、科学计算、系统运维、安全、硬件与多媒体 7 个领域。</dd><dt>离线评测</dt><dd>Harbor + Docker 运行隐藏确定性验证脚本，检查文件系统、产物或服务状态，输出 0/1 得分。</dd><dt>选型出处</dt><dd>文档标注 ICLR 2026 · harbor-framework/terminal-bench</dd></dl></div></details>
+        <details class="research-detail"><summary><strong>GAIA2</strong><span>候选扩展 · 1,120 个动态场景</span></summary><div class="research-body"><p>环境随执行持续变化，包含新邮件、日程冲突、条件变化与噪声，要求 Agent 按最新反馈调整决策。</p><dl><dt>任务组成</dt><dd>文档记录 800 个核心人工场景和 320 个扩展场景，横跨 10 个本地应用。能力覆盖 Execution、Search、Adaptability、Time、Ambiguity、Noise、Agent2Agent；当前单 Agent 采集优先 Execution、Search、Adaptability、Ambiguity 与 Noise 五个维度。</dd><dt>离线评测</dt><dd>本地写操作级确定性验证器自动判分。</dd><dt>选型出处</dt><dd>文档标注 ICLR 2026 Oral · Meta ARE</dd></dl></div></details>
+        <details class="research-detail"><summary><strong>ALFWorld</strong><span>补充基准 · 134 道 unseen 任务</span></summary><div class="research-body"><p>部分可观测家庭文本环境中的探索与多步状态规划。通过移动、打开容器、拿取、清洗、加热、冷却、放置等动作完成指令。</p><dl><dt>任务组成</dt><dd>另有 140 道 seen 评估任务。六类任务为拿取并放置、灯下检查、清洗并放置、加热并放置、冷却并放置、拿取两件并放置。</dd><dt>离线评测</dt><dd>本地环境状态确定性判分。已有多个 ReAct 变体运行与人工分析基础，保留为补充，未列入本轮六基准适配矩阵。</dd><dt>选型出处</dt><dd>文档标注 ICLR 2021</dd></dl></div></details>
+      </div>
+      <h3 class="research-heading" id="architecture">Agent 架构与研究定位</h3>
+      <p class="research-intro">ReAct 的推理、动作、观测闭环便于逐步对齐轨迹与组件日志。统一底座配合单组件插拔，支持单变量归因，并为后续定向修改与重跑验证提供入口。</p>
+      <div class="framework-grid">
+<article><h4>Vanilla ReAct</h4><p class="framework-role">全局基础对照</p><p>保留完整上下文的 Thought / Plan → Action → Observation 循环，作为压缩、检索记忆及子目标机制的对照底座。</p></article>
+<article><h4>ReAct + ACON</h4><p class="framework-role">Memory · 历史信息丢失</p><p>观测或历史超过阈值时进行动态摘要压缩，观察关键规则、实体 ID 或已查结果丢失后出现的重复执行与认知不一致。</p></article>
+<article><h4>ReAct + A-MEM</h4><p class="framework-role">Memory · 过时或错误信息保留</p><p>将观测与中间结论写入关联记忆卡片并按任务检索，观察错误假设或过时状态被反复召回造成的假设固化。</p></article>
+<article><h4>ReAct + HiAgent</h4><p class="framework-role">Harness / Memory · 子目标管理</p><p>当前子目标保留细粒度轨迹，完成后折叠为摘要并可按需展开，研究子目标偏航、提前折叠和计划执行脱节。</p></article>
+<article><h4>Plan-and-Act</h4><p class="framework-role">规划与执行解耦</p><p>Planner 动态重规划，Executor 执行动作，计划表承担工作记忆。重点观察 M08 计划与决策不一、C04 计划传递漏信息、M01 无法正常结束。适配 BrowseComp-Plus、AppWorld、GAIA2。</p></article>
+<article><h4>OpenHands · CodeActAgent</h4><p class="framework-role">代码即动作</p><p>以代码和持久化 Bash / IPython 沙盒维护中间状态，通过 Event Stream 记录运行过程。采集配置采用单 Agent 模式并关闭委派，重点适配 AppWorld 与 Terminal-Bench。</p></article>
+<article><h4>GoS · Graph of States</h4><p class="framework-role">显式信念图与状态机</p><p>维护候选假设、置信度及证据依赖，通过状态机控制探索、评估与回溯，作为 RCA200 的专项异构对照。</p></article>
+<article><h4>Codex</h4><p class="framework-role">工业灰盒参照</p><p>已在 τ-Banking 完成全量运行，用于通过率、效率和受困差异对照，并记录内部组件日志的可观测性限制；终端任务纳入适配范围。</p></article>
+      </div>
+      <details class="research-detail scope-detail"><summary><strong>架构筛选边界</strong><span>本轮选型结论</span></summary><div class="research-body">
+        <ul class="scope-list">
+          <li><strong>开环规划与固定流水线</strong>　ReWOO、静态 Plan-and-Solve 及固定六步的 OpsAgent 缺少按中间观测持续更新的交互闭环。依架构分析的复查结论，OpsAgent 移出当前采集范围，RCA200 异构对照采用 GoS。</li>
+          <li><strong>树搜索</strong>　ToT、LATS、MCTS 依赖分支采样与状态回滚，和本轮有副作用环境及单次线性执行轨迹的设定适配较弱。</li>
+          <li><strong>跨试次反思</strong>　Reflexion 的判分、重置、重试流程超出单次在线执行范围。</li>
+          <li><strong>多智能体协作</strong>　AutoGen、MetaGPT、CrewAI 等涉及通信、分工与群体协调，留待后续扩展。Claude Code 在采集说明中保留为可选终端参照，未列入当前七架构矩阵。</li>
+        </ul>
+      </div></details>
+      <h3 class="research-heading" id="compatibility">架构 × Benchmark 适配矩阵</h3>
+      <p class="matrix-legend">★ 最适合　 ○ 可兼容 / 次选　 — 不适合</p>
+      <div class="data-scroll" role="region" aria-label="七种架构与六个基准的适配矩阵，可横向滚动" tabindex="0"><table class="data-table compatibility">
+        <caption class="sr-only">2026 年 12 月 9 日架构适配结论</caption>
+        <thead><tr><th scope="col">Agent 架构</th><th scope="col">τ-Banking</th><th scope="col">RCA200</th><th scope="col">BrowseComp-Plus</th><th scope="col">AppWorld</th><th scope="col">Terminal-Bench 4.1</th><th scope="col">GAIA2</th></tr></thead><tbody>
+<tr><th scope="row">ReAct + ACON</th><td class="preferred" aria-label="已有运行；最适合">★ 已有</td><td class="preferred" aria-label="最适合">★</td><td class="preferred" aria-label="最适合">★</td><td class="compatible" aria-label="可兼容或次选">○</td><td class="preferred" aria-label="最适合">★</td><td class="compatible" aria-label="可兼容或次选">○</td></tr>
+<tr><th scope="row">ReAct + A-MEM</th><td class="preferred" aria-label="最适合">★</td><td class="preferred" aria-label="最适合">★</td><td class="unsuitable" aria-label="不适合">—</td><td class="compatible" aria-label="可兼容或次选">○</td><td class="unsuitable" aria-label="不适合">—</td><td class="preferred" aria-label="最适合">★</td></tr>
+<tr><th scope="row">ReAct + HiAgent</th><td class="preferred" aria-label="最适合">★</td><td class="preferred" aria-label="最适合">★</td><td class="compatible" aria-label="可兼容或次选">○</td><td class="compatible" aria-label="可兼容或次选">○</td><td class="preferred" aria-label="最适合">★</td><td class="preferred" aria-label="最适合">★</td></tr>
+<tr><th scope="row">OpenHands (CodeActAgent)</th><td class="unsuitable" aria-label="不适合">—</td><td class="compatible" aria-label="可兼容或次选">○</td><td class="unsuitable" aria-label="不适合">—</td><td class="preferred" aria-label="最适合">★</td><td class="preferred" aria-label="最适合">★</td><td class="compatible" aria-label="可兼容或次选">○</td></tr>
+<tr><th scope="row">Plan-and-Act</th><td class="compatible" aria-label="可兼容或次选">○</td><td class="unsuitable" aria-label="不适合">—</td><td class="preferred" aria-label="最适合">★</td><td class="preferred" aria-label="最适合">★</td><td class="unsuitable" aria-label="不适合">—</td><td class="preferred" aria-label="最适合">★</td></tr>
+<tr><th scope="row">GoS</th><td class="unsuitable" aria-label="不适合">—</td><td class="preferred" aria-label="最适合">★</td><td class="unsuitable" aria-label="不适合">—</td><td class="unsuitable" aria-label="不适合">—</td><td class="unsuitable" aria-label="不适合">—</td><td class="unsuitable" aria-label="不适合">—</td></tr>
+<tr><th scope="row">Codex</th><td class="preferred" aria-label="已有运行；最适合">★ 已有</td><td class="unsuitable" aria-label="不适合">—</td><td class="unsuitable" aria-label="不适合">—</td><td class="unsuitable" aria-label="不适合">—</td><td class="preferred" aria-label="最适合">★</td><td class="unsuitable" aria-label="不适合">—</td></tr>
+        </tbody></table></div>
+      <h3 class="research-heading" id="collection-plans">采集推进备选方案</h3>
+      <div class="plan-grid">
+        <article><h4>少而深</h4><p>τ-Banking 与 RCA200 保持核心地位，再选两个互补基准，如 BrowseComp-Plus + Terminal-Bench，或 AppWorld + GAIA2。增加单基准任务覆盖与多 ReAct 框架对照。</p><p>新增环境维护成本较低，便于 Dev/Test 划分及组件修复统计验证；跨领域覆盖相对收窄。</p></article>
+        <article><h4>广而精</h4><p>采用核心纵深与广度精选两层结构。两个核心基准承担多框架归因和组件修改重跑，其余基准选少量高质量代表任务，匹配 1–2 个适用框架。</p><p>控制轨迹与 Token 开销，丰富领域覆盖及稀有受困类型，用于离线诊断泛化评测。</p></article>
+      </div>
+      <p class="research-note">两种方案待 Demo 联调后确定。表中适配等级与基准规模来自本次选型文档，采集任务数、已采集数量及 LLM 配置将在联调后补充。</p>
+    </section>
+
     <section class="section updates" id="updates" aria-labelledby="updates-title">
       <div class="section-header"><h2 id="updates-title">推进日志</h2></div>
+      <article class="update">
+        <time datetime="2026-12-09">2026.12.09</time>
+        <div><h3>更新采集选型与架构适配分析</h3><p>整理七个核心及补充 Benchmark，明确 ReAct 组件插拔底座及异构对照，形成七架构 × 六基准适配矩阵。复查后采用 GoS 替代 OpsAgent；采集方案与具体规模待 Demo 联调后确定。</p><a class="deliverable-link" href="#collection">查看选型记录</a></div>
+      </article>
       <article class="update">
         <time datetime="2026-12-02">2026.12.02</time>
         <div><h3>复核 τ-Banking 首批 ReAct 轨迹</h3><p>逐步复核 10 条轨迹，记录退出条件多次成立后仍继续检索的局部受困案例，作为标注手册的候选样例。</p></div>
