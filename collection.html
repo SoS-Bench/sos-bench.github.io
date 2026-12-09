@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f8f3"><title>SoS-Bench 轨迹采集选型说明：Benchmark 与 Agent 框架 · SoS-Bench</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="reader.css"></head>
+<body class="reader-page"><a class="skip-link" href="#document">跳到正文</a>
+<header class="masthead"><div class="shell masthead-inner"><a class="wordmark" href="./">SoS-Bench</a><nav aria-label="主导航"><a href="./#roadmap">研究排期</a><a href="./#collection">研究资料</a><a href="./#updates">推进日志</a></nav><a class="org-link" href="https://github.com/SoS-Bench">GitHub</a></div></header>
+<main class="reader-layout shell"><aside class="reader-sidebar"><a class="back-link" href="./#collection">全部研究资料</a><nav aria-label="文档目录"><a href="#benchmarks">⼀、挑选的 Benchmark 介绍与任务集组成</a><a href="#frameworks">⼆、所使⽤的 Agent 框架</a><a href="#plans">三、两种数据采集备选⽅案</a></nav><a class="pdf-link" href="documents/collection.pdf">打开 PDF 原件</a></aside>
+<article class="document" id="document"><p class="doc-meta">SOS-BENCH · TRAJECTORY COLLECTION DESIGN</p>
+<h1>SoS-Bench 轨迹采集选型说明：Benchmark 与 Agent 框架</h1>
+<p>本⽂档分为三部分，分别说明 SoS-Bench 轨迹采集所选⽤的 核⼼及补充 Benchmark （简介与任务集组成）、所使⽤的Agent 框架体系，以及 两种数据采集推进⽅案。具体采集数量将结合 Demo 联调效果与实际轨迹质量动态确定。</p>
+<p class="doc-meta">更新⽇期： 2026-12-09</p>
+<h2 id="benchmarks">⼀、挑选的 Benchmark 介绍与任务集组成</h2>
+<h3>1. τ-Banking （ tau2-bench / banking_knowledge ） ICLR 2025 · τ-bench 分⽀</h3>
+<p><strong>出处：</strong> τ-bench （ICLR 2025）及其扩展框架 tau2-bench 的银⾏业务知识分⽀。</p>
+<p><strong>核⼼任务简介：</strong>⾯向多轮银⾏客服与复杂业务规则遵守的交互式基准。 Agent 需在 698 篇⾮结构化规则⽂档中⾃主检索政策条款、发现并解锁隐藏的 Agent 侧与⽤户侧⼯具，并与⼤模型驱动的⽤户模拟器多轮协作，完成查询、核验及后台数据库变更。</p>
+<p><strong>任务集组成：</strong></p>
+<p><strong>总规模：</strong>共 97 道任务；</p>
+<p><strong>按评测类型构成：</strong>纯数据库状态题 DB （ 87 题）、动作序列题 ACTION （ 9 题）、数据库 + ⾃然语⾔断⾔题DB+NL_ASSERTION （ 1 题， task_102 ）；</p>
+<p><strong>按交互与复杂度构成：</strong>含⽤户侧⼯具任务（ 49 题） vs 仅 Agent 侧⼯具任务（ 48 题）；需身份核验任务（ 81 题） vs ⽆需核验任务（ 16 题）；按标准动作数分为 1–2 步（ 15 题）、 3–4 步（ 15 题）、 5+ 步（ 67 题）；</p>
+<p><strong>离线评测：</strong>本地按数据库最终状态与标准动作匹配⾃动判分（仅 task_102 额外触发 1 项⾃然语⾔断⾔校验）。</p>
+<h3>2. RCA200 ⼯业微服务运维排障</h3>
+<p><strong>出处：</strong>组内⼯业微服务运维故障根因定位（ Root Cause Analysis ）基准。</p>
+<p><strong>核⼼任务简介：</strong>模拟真实云原⽣微服务架构下的⻓程故障排查场景。 Agent 需在多步交互中⾃主调⽤⼯具检索⽇志、监控指标、调⽤链与服务拓扑，在海量关联噪声中排除⼲扰假设，定位最终的故障类别（ FT ）和根因实体（ RCL ）。</p>
+<p><strong>任务集组成：</strong></p>
+<p><strong>总规模：</strong>共 200 道⼯业微服务故障案例，包含单实体根因与多实体根因组；</p>
+<p><strong>离线评测：</strong>本地 100% 确定性精确匹配，分别评估故障类别及出现次数（ FT ）、根因实体类型与名称（ RCL ）以及⼆者同时正确的联合指标（ Joint ）。</p>
+<h3>3. BrowseComp-Plus ACL 2026 Main</h3>
+<p><strong>出处：</strong>ACL 2026 Main（由滑铁卢⼤学、 CMU 等基于 OpenAI BrowseComp 构建的离线可复现升级版，仓库texttron/BrowseComp-Plus ）。</p>
+<p><strong>核⼼任务简介：</strong>⾯向深度检索（ Deep-Research ） Agent 的离线多跳信息检索与推理基准。它将实时联⽹搜索替换为固定本地⽹⻚语料库，并提供预构建 BM25 索引（约 2.02 GiB ）及官⽅原⽣ SearchToolHandler （ search /get_document ）⼯具接⼝，要求 Agent 通过多轮检索、翻阅⽂档与线索交叉验证回答⾼难多跳事实题，同时⽀持将检索缺失与推理 / 记忆问题彻底解耦。</p>
+<p><strong>任务集组成：</strong></p>
+<p><strong>查询规模：</strong>共 830 道⾼难多跳验证查询（从 OpenAI 原版 1,266 条候选中清洗可达⽀撑⻚后定稿）；</p>
+<p><strong>语料与标注：</strong>固定语料库含 100,195 篇⽹⻚⽂档（篇均约 5,179 词），每道题均附带⼈⼯核验的⻩⾦证据⽂档（ gold_docs ）与难负例（ hard negatives ）；</p>
+<p><strong>领域构成：</strong>科技（ 17.2% ）、历史（ 17.0% ）、通⽤ / 其他（ 15.2% ）、影视（ 12.3% ）、艺术（ 8.7% ）、体育（ 8.6% ）、⾳乐（ 8.2% ）、政治（ 6.8% ）、游戏（ ~6% ）共 9 ⼤类；</p>
+<p><strong>离线评测：</strong>最终短答案采⽤本地 /API 等价性⼆值⽐对（沿⽤ BrowseComp 协议），检索过程采⽤ 100% 纯程序gold_docs 命中校验。</p>
+<h3>4. AppWorld ACL 2024 Best Resource</h3>
+<p><strong>出处：</strong>ACL 2024 Best Resource Paper（ Stony Brook University &amp; AI2 ，官⽅榜单与扩展在 2026 年持续活跃）。</p>
+<p><strong>核⼼任务简介：</strong>⾼仿真、纯本地运⾏的多应⽤数字⽣活沙盒。后端模拟了 9 个⽇常应⽤（ Amazon 、 Venmo 、 Gmail 、Spotify 、 Phone 、 Contacts 、 File System 等）、457 个真实⻛格 API 及约 100 位虚拟⽤户的关联数据库。 Agent 需先检索 API ⽂档（参数、鉴权、分⻚规则），再多步调⽤接⼝完成跨应⽤复杂操作。</p>
+<p><strong>任务集组成：</strong></p>
+<p><strong>总体结构：</strong>设计为 250 个任务场景 × 每场景 3 个变体 = 750 道任务；</p>
+<p><strong>官⽅数据划分：</strong> train （ 90 题 / 30 场景）、 dev （ 57 题 / 19 场景）、 test_normal （ 168 题 / 56 场景）、test_challenge （ 417 题 / 139 场景）；其中 test_challenge 引⼊训练 / 开发集未⻅过的应⽤（ Amazon 、Gmail ），强迫 Agent 现场查⽂档适应；</p>
+<p><strong>难度构成：</strong>官⽅⼈⼯划分为 Level 1 （简单， ~36 场景）、 Level 2 （中等， ~79 场景）、 Level 3 （困难， ~91 场景）；</p>
+<p><strong>离线评测：</strong>纯 Python 本地运⾏，基于数据库最终状态单元测试⾃动判分，并严格检测意外副作⽤（ collateral damage ），输出 TGC / SGC 指标。</p>
+<h3>5. Terminal-Bench 4.1 ICLR 2026 · v4.1.0</h3>
+<p><strong>出处：</strong>ICLR 2026（ Stanford 、 Laude Institute 与开源社区持续维护的最新开源版本 terminal-bench/terminal-bench@4.1.0 ，仓库 harbor-framework/terminal-bench ）。</p>
+<p><strong>核⼼任务简介：</strong>⾯向命令⾏与终端 Agent 的真实 Linux 容器⻓程实操基准。 Agent 被置⼊独⽴ Docker 容器，仅依据⾃然语⾔任务说明（ instruction.md ），通过多步执⾏ Shell 命令完成开发调试、编译构建、系统运维、科学计算与安全修补等端到端任务。</p>
+<p><strong>任务集组成：</strong></p>
+<p><strong>总规模：</strong>最新 4.1 版精选 66 道去饱和⾼难任务（剔除了早期 2.0/3.0 中已被前沿模型刷饱和或环境抖动的旧题，并加固了防 reward-hacking 验收脚本）；</p>
+<p><strong>领域构成：</strong>覆盖 7 ⼤技术领域⸺ 软件⼯程、机器学习、科学计算、系统运维、安全、硬件与多媒体；</p>
+<p><strong>离线评测：</strong>基于 Harbor + Docker 容器运⾏隐藏确定性验证脚本，检查最终⽂件系统、产物或服务状态，输出 0/1 确定性得分。</p>
+<h3>6. GAIA2 ICLR 2026 Oral · 完全公开</h3>
+<p><strong>出处：</strong>ICLR 2026 Oral（ Meta AI Research ，基于开源 ARE 平台 facebookresearch/meta-agents-research-environments ，数据集 meta-agents-research-environments/gaia2 ，完全公开免申请）。</p>
+<p><strong>核⼼任务简介：</strong>⾯向异步、动态变化环境的通⽤⻓程 Agent 基准。不同于模型思考时环境暂停的静态沙盒， GAIA2 中时间随执⾏持续推进，任务中途会出现新邮件到达、⽇程冲突、条件变更、歧义与噪声⼲扰，要求 Agent 持续根据最新环境反馈调整决策。</p>
+<p><strong>任务集组成：</strong></p>
+<p><strong>总规模：</strong>总计 1,120 个动态场景（800 个核⼼⼈⼯场景 + 320 个扩展增强场景），横跨 10 个本地模拟应⽤环境（邮件、⽇程、⽂件系统、通讯录、消息等，⽆需外部真实 SaaS 账号）；</p>
+<p><strong>能⼒维度构成：</strong>显式划分为 7 ⼤能⼒维度⸺5 ⼤核⼼维度： Execution （多步执⾏）、 Search （跨应⽤检索）、Adaptability （动态适应）、 Time （时间约束）、 Ambiguity （歧义处理）； 2 ⼤增强维度： Noise （噪声⼲扰）与 Agent2Agent （多体协作）。单 Agent 框架优先选⽤ Execution 、 Search 、 Adaptability 、 Ambiguity与 Noise 五⼤维度；</p>
+<p><strong>难度与饱和度：</strong>远未饱和（前沿旗舰模型综合 pass@1 约 ~42% ，在 Adaptability 与 Ambiguity 上掉分尤为明显）；</p>
+<p><strong>离线评测：</strong>纯本地运⾏，基于写操作级确定性验证器（ write-action verifier ）⾃动判分。</p>
+<h3>7. ALFWorld ICLR 2021 · 具身⽂本交互</h3>
+<p><strong>出处：</strong>ICLR 2021（ALFWorld: Aligning Text and Embodied Environments for Interactive Learning， Shridhar et al. ，将 ALFRED 具身家庭任务与 TextWorld ⽂本交互环境对⻬的经典⻓程交互基准）。</p>
+<p><strong>核⼼任务简介：</strong>⾯向具身⽂本环境探索与多步状态规划的交互式基准。 Agent 置身于部分可观测的模拟家庭房间中，需要通过多步⾃然语⾔动作（如前往位置、打开容器、拿取 / 清理 / 加热 / 冷却 / 放置物品等）持续探索环境、维护物品与空间状态并完成复合家庭指令。</p>
+<p><strong>任务集组成：</strong></p>
+<p><strong>评测规模：</strong>标准离线评测集包含 134 道未⻅场景任务（ unseen evaluation split ）（新房间布局与新物品配置，另含140 道 seen 评估任务）；</p>
+<p><strong>任务类型构成：</strong>涵盖 6 ⼤经典家庭任务类型⸺Pick &amp; Place （拿取并放置）、 Examine in Light （在灯光下检查）、 Clean &amp; Place （清洗并放置）、 Heat &amp; Place （加热并放置）、 Cool &amp; Place （冷却并放置）与 Pick Two &amp; Place （拿取两件并放置）；</p>
+<p><strong>离线评测与已有基础：</strong>纯 Python 本地确定性环境状态⾃动判分（任务⽬标达成即返回 1 ，否则 0 ）；组内前期已有多个ReAct 变体运⾏与⼈⼯标注分析基础，便于复⽤对照。</p>
+<h2 id="frameworks">⼆、所使⽤的 Agent 框架</h2>
+<h3 class="subsection-title">2.1 ⽩盒 ReAct 核⼼家族（主⼒采集框架）</h3>
+<p>所有⽩盒采集框架均以 ReAct （ Thought → Action → Observation ） 为统⼀核⼼底座，采⽤ “ 单核⼼ + 单组件模块插拔 ” 的架构，且全部具有顶会论⽂出处，便于⽩盒落盘各系统层运⾏⽇志并与后续组件修复实验对⻬：</p>
+<h3>1. Vanilla ReAct ICLR 2023 · 全局基础对照</h3>
+<p><strong>出处：</strong>ReAct: Synergizing Reasoning and Acting in Language Models（ICLR 2023）。</p>
+<p><strong>核⼼机制：</strong>标准全量上下⽂的 Thought/Plan → Action → Observation 交互循环，不做上下⽂压缩、不挂载外置记忆库、不引⼊额外⼦⽬标折叠或核验⻔控。</p>
+<p><strong>研究定位：</strong>作为整套框架的全局基础对照组，⽤来观察原⽣ ReAct 循环在各领域的⾃然受困表现，并与挂载不同系统模块的变体做单变量对照。</p>
+<h3>2. ReAct + ACON ICML 2026 · Memory 压缩</h3>
+<p><strong>出处：</strong>ACON: Optimizing Context Compression for Long-horizon LLM Agents（ KAIST &amp; Microsoft ，ICML 2026）。</p>
+<p><strong>核⼼机制：</strong>在 ReAct 循环中挂载上下⽂优化器（ Context Compressor ），当单条⼯具观测或累计交互历史超过设定阈值时，调⽤轻量模型按⾃然语⾔压缩规则对观测与历史进⾏动态摘要压缩。</p>
+<p><strong>研究定位：</strong>重点对应 Memory 层（历史信息丢失），⽤于观察上下⽂压缩带来 Token 节省的同时，因压丢关键规则、实体ID 或已查结果⽽诱发的重复执⾏与认知前后不⼀问题。</p>
+<h3>3. ReAct + A-MEM NeurIPS 2025 · 外置检索记忆</h3>
+<p><strong>出处：</strong>A-MEM: Agentic Memory for LLM Agents（NeurIPS 2025）。</p>
+<p><strong>核⼼机制：</strong>受卡⽚盒笔记法（ Zettelkasten ）启发的外置结构化检索记忆插件。 Agent 在执⾏过程中将关键观测与中间结论提炼为带标签和语义描述的记忆卡⽚存⼊向量库，并动态建⽴卡⽚关联与更新；后续步骤按当前任务语义检索相关记忆注⼊ ReAct 上下⽂。</p>
+<p><strong>研究定位：</strong>重点对应 Memory 层（过时或错误信息持续保留），与 ACON 形成互补 ⸺ ⽤于观察早期错误假设或过时状态写⼊⻓期记忆后被反复召回所导致的忽略反证与假设固化问题。</p>
+<h3>4. ReAct + HiAgent ACL 2025 · 层级⼦⽬标⼯作记忆</h3>
+<p><strong>出处：</strong>HiAgent: Hierarchical Working Memory Management for Solving Long-Horizon Agent Tasks with Large Language Models（ACL 2025）。</p>
+<p><strong>核⼼机制：</strong>在 ReAct 外层引⼊显式⼦⽬标（ Subgoal ）分解与层级⼯作记忆管理。当前正在执⾏的⼦⽬标保留完整细粒度动作 - 观测轨迹；已完成的历史⼦⽬标折叠为简短阶段摘要，必要时再按需展开细节。</p>
+<p><strong>研究定位：</strong>重点对应 Harness 层（进展评估与阶段⽬标管理能⼒不⾜），⽤于研究⼦⽬标拆解偏航、提前折叠或计划与执⾏脱节引发的⽆法终⽌、⽬标替换等受困现象。</p>
+<h3 class="subsection-title">2.2 ⼯业级 / ⼯作流参照框架（辅助对照）</h3>
+<p>在⽩盒 ReAct 家族之外，保留少量已有及代表性⾮纯 ReAct 框架作为横向参照：</p>
+<p><strong>1. Codex：</strong>⼯业级强⼯程 Harness 参照（已在 τ-Banking 完成全量运⾏），⽤于对⽐⽩盒 ReAct 家族的通过率、效率与受困差异，并作为部分内部⽇志不可⻅（灰盒 / ⿊盒）场景的对照样本。</p>
+<p><strong>2. OpsAgent：</strong>固定 6 步诊断⼯作流参照（已在 RCA200 完成运⾏），与动态 ReAct 形成 “ 刚性流程（易触发知识 / 流程过约束） vs ⾃由探索循环 ” 的结构对照。</p>
+<p>3. Claude Code（可选扩展）：⼯业级终端 Harness 参照，可视后续需要在终端类任务上补充对⽐。</p>
+<h2 id="plans">三、两种数据采集备选⽅案</h2>
+<p>为了在覆盖⼴度、数据质量、⼯程部署成本与 API 开销之间取得平衡，⽬前设想以下两种采集推进⽅案，后续结合 Demo 联调情况拍板：</p>
+<h3>⽅案⼀：精选少数 Benchmark ，聚焦纵深（少⽽深）</h3>
+<p><strong>核⼼思路：</strong>在已有核⼼基准（ τ-Banking + RCA200 ）的基础上，不接⼊全部新基准，⽽是仅精选其中 2 个最互补的新 Benchmark（例如 BrowseComp-Plus + Terminal-Bench 4.1 ，或 AppWorld + GAIA2 ），在更少的场景上开展更充分的任务覆盖与多 ReAct 框架对照。</p>
+<p><strong>优点：</strong></p>
+<p>⼯程搭建与⽇志适配成本最低（仅需维护 2 套新环境）；</p>
+<p>单个 Benchmark 内部样本更充⾜，便于切分 Dev / Test 并在后续组件修复实验中获得更稳健的统计检验结果。</p>
+<p><strong>局限：</strong>跨领域任务范式的⼴度相对较窄，部分细分场景下的受困样本多样性略弱。</p>
+<h3>⽅案⼆：保留全部⼊选 Benchmark ，按需精选少量代表任务（⼴⽽精）</h3>
+<p><strong>核⼼思路：</strong>保留全部⼊选 Benchmark ，采⽤“ 核⼼纵深 + ⼴度精选 ”两层结构 ⸺</p>
+<p>挑选 2 个作为核⼼纵深主战场（如 τ-Banking 与 RCA200 ）：保持较⼤任务规模与多 ReAct 框架纵深对照，主⼒承担多组件归因对⽐与后续实验⼆的组件修改重跑验证；</p>
+<p><strong>其余基准作为⼴度扩展层：</strong>每个基准不跑全量，仅挑选其中少量⾼质量代表任务，搭配最契合该场景的 1–2 个ReAct 框架采集，⽤于丰富跨领域受困类型与离线诊断泛化评测。</p>
+<p><strong>优点：</strong></p>
+<p>在有效控制总轨迹数量与 Token 成本的同时，横跨多个截然不同的主流 Agent 任务范式，基准的领域代表性与跨场景泛化说服⼒更强；</p>
+<p>能够更全⾯地补⻬单⼀领域稀缺的受困⾏为与系统组件根因。</p></article></main>
+<footer class="shell footer"><a href="./">SoS-Bench</a><a href="documents/collection.pdf" download>下载 PDF</a></footer></body></html>

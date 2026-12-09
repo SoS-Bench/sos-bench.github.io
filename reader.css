@@ -1,0 +1,53 @@
+.reader-page { background: #f5f6f2; }
+.reader-page .masthead { background: #fdfefb; }
+.reader-layout { display: grid; grid-template-columns: 15rem minmax(0,1fr); gap: clamp(2.5rem,5vw,5rem); align-items: start; padding-top: 3.5rem; padding-bottom: 6rem; }
+.reader-sidebar { position: sticky; top: 2.5rem; padding-top: .4rem; }
+.back-link { display: inline-block; font-size: .9rem; font-weight: 600; text-decoration: none; color: var(--green); padding-bottom: 1.5rem; }
+.reader-sidebar nav { display: grid; gap: 1.25rem; border-top: 1px solid var(--line); padding-top: 1.5rem; }
+.reader-sidebar nav a { font-size: .9rem; line-height: 1.8; text-decoration: none; color: #536158; padding-left: .9rem; border-left: 2px solid #d9e1d5; }
+.reader-sidebar nav a:hover, .reader-sidebar nav a:focus-visible { color: var(--green); border-color: var(--green); }
+.pdf-link { display: inline-flex; margin-top: 2rem; padding: .7rem 1rem; font-size: .9rem; border: 1px solid #cdd8cb; border-radius: 4px; text-decoration: none; }
+.pdf-link:hover { background: white; }
+.document { min-width: 0; padding: 3.2rem clamp(1.5rem,4vw,3.6rem) 4rem; background: #fff; border: 1px solid #e3e7de; border-radius: 5px; box-shadow: 0 12px 40px #192a1d04; }
+.document h1 { margin: 0 0 1.65rem; font-family: var(--serif); font-size: clamp(1.9rem,3.2vw,2.75rem); font-weight: 600; line-height: 1.45; letter-spacing: -.035em; color: #153d2b; text-wrap: pretty; }
+.document p { margin: 1rem 0; font-size: 1rem; line-height: 1.95; color: #34443b; overflow-wrap: anywhere; }
+.document strong { font-weight: 600; color: #173d2a; }
+.document .doc-meta { color: #57715f; font-size: .84rem; letter-spacing: .025em; margin: 0 0 1.2rem; }
+.document > .doc-meta:first-child { font-size: .75rem; letter-spacing: .14em; }
+.document h2 { scroll-margin-top: 2rem; font-size: 1.55rem; line-height: 1.65; font-family: var(--serif); font-weight: 600; margin: 3.3rem 0 1.5rem; padding-top: 1.6rem; border-top: 1px solid #bdcebb; color: #174b32; letter-spacing: -.025em; text-wrap: pretty; }
+.document h3 { margin: 2.5rem 0 1.1rem; padding-left: 1rem; border-left: 3px solid #699976; font-size: 1.16rem; font-weight: 600; line-height: 1.7; text-wrap: pretty; }
+.document .subsection-title { background: #f2f6ef; padding: .8rem 1rem; border-left: 0; border-radius: 3px; color: #234f35; }
+.document-table-scroll { margin-top: 1.5rem; overflow-x: auto; border: 1px solid #d9e3d4; border-radius: 4px; }
+.document-table { border-collapse: collapse; width: 100%; min-width: 46rem; font-size: .88rem; }
+.document-table th, .document-table td { padding: .9rem .65rem; text-align: center; border-bottom: 1px solid #e0e7dc; }
+.document-table thead { background: #164b33; color: white; }
+.document-table thead th { font-weight: 500; line-height: 1.55; }
+.document-table tbody th { font-weight: 500; text-align: left; background: #fafcf7; position: sticky; left: 0; min-width: 11rem; }
+.document-table td { color: #4f6758; }
+.document-table .preferred { background: #ecf4e8; color: #205d3c; font-weight: 600; }
+.document-table tr:last-child > * { border-bottom: 0; }
+@media(min-width:90rem) { .reader-layout { width: min(100% - 8rem,80rem); } }
+@media(max-width:60rem) {
+ .reader-layout { grid-template-columns: minmax(0,1fr); gap: 1.7rem; padding-top: 2rem; }
+ .reader-sidebar { position: static; display: grid; gap: 1rem; }
+ .back-link { padding: 0; }
+ .reader-sidebar nav { display: flex; gap: 1rem; overflow-x: auto; padding-top: 1rem; }
+ .reader-sidebar nav a { flex: 0 0 14rem; font-size: .85rem; }
+ .pdf-link { margin-top: 0; justify-self: start; padding: .4rem .7rem; }
+ .document { padding: 2rem; }
+}
+@media(max-width:32rem) {
+ .reader-layout { width: calc(100% - 1.5rem); }
+ .document { padding: 1.5rem 1.1rem 2rem; }
+ .document h1 { font-size: 1.8rem; }
+ .document h2 { font-size: 1.35rem; margin-top: 2.5rem; }
+ .document h3 { font-size: 1.08rem; }
+ .document p { line-height: 1.9; }
+ .reader-sidebar nav a { flex-basis: 12rem; }
+ .reader-page .masthead-inner { flex-wrap: wrap; padding-block: .85rem; }
+ .reader-page .masthead nav { order: 2; width: 100%; }
+}
+@media(max-width:32rem) {
+ .reader-sidebar nav { display: grid; gap: .65rem; overflow: visible; }
+ .reader-sidebar nav a { font-size: .86rem; }
+}

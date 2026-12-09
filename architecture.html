@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f8f3"><title>SoS-Bench Agent 架构选型分析与 Benchmark 适配矩阵 · SoS-Bench</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="reader.css"></head>
+<body class="reader-page"><a class="skip-link" href="#document">跳到正文</a>
+<header class="masthead"><div class="shell masthead-inner"><a class="wordmark" href="./">SoS-Bench</a><nav aria-label="主导航"><a href="./#roadmap">研究排期</a><a href="./#collection">研究资料</a><a href="./#updates">推进日志</a></nav><a class="org-link" href="https://github.com/SoS-Bench">GitHub</a></div></header>
+<main class="reader-layout shell"><aside class="reader-sidebar"><a class="back-link" href="./#collection">全部研究资料</a><nav aria-label="文档目录"><a href="#react">⼀、为什么优先选择 ReAct 作为主⼒底座？</a><a href="#selection">⼆、对其余主流 Agent 架构的调研分析与筛选结论</a><a href="#compatibility">三、附：最终定型「7 确定架构 × 6 基准」适配矩阵</a></nav><a class="pdf-link" href="documents/architecture.pdf">打开 PDF 原件</a></aside>
+<article class="document" id="document"><h1>SoS-Bench Agent 架构选型分析与 Benchmark 适配矩阵</h1>
+<p class="doc-meta">SoS-Bench 研究推进⽂档 · 更新⽇期：2026-12-09</p>
+<h2 id="react">⼀、为什么优先选择 ReAct 作为主⼒底座？</h2>
+<h3>1. 紧扣 Belief Trapping 的核⼼定义与⽩盒可观测性</h3>
+<p>我们定义的 Belief Trapping 是 Agent 在单次在线的多轮交互闭环中，持续开展推理或⼯具调⽤，却⻓期未能有效推进任务。 Reasoning → Action → Observation 本身就是单 Agent 多轮动态交互最基础、最通⽤的最⼩完备闭环。采⽤⽩盒 ReAct 作为底座，能够将模型每⼀步的思考、计划、具体动作、外部观测以及底层系统组件运⾏⽇志完整对⻬落盘，⽆盲区地还原受困的演化过程。</p>
+<h3>2. 便于单变量组件归因与实验⼆的定向修复验证</h3>
+<p>SoS-Bench 的核⼼⽬标不仅是做受困检测与分类，更要精准归因到具体系统组件，并在实验⼆验证“按诊断修改组件是否有效”。以 ReAct 为统⼀轻量底座，分别外接单⼀顶会组件机制—— ReAct + ACON （ICML 2026，上下⽂动态压缩，对应 Memory 丢失）、 ReAct + A-MEM （NeurIPS 2025，外置关联卡⽚记忆，对应 Memory 过时/错误保留）、 ReAct +HiAgent （ACL 2025，层级⼦⽬标⼯作记忆折叠，对应 Harness 进展管理与 Memory）——能够在采集和归因阶段尽量将不同组件诱发的受困⼲净隔离；同时由于架构清晰、⽆⿊盒封装，⾮常便于实验⼆直接针对⽬标组件实施可控修改与重跑验证，避免⼯业级框架多组件强耦合导致的因果混杂与修改困难。</p>
+<h2 id="selection">⼆、对其余主流 Agent 架构的调研分析与筛选结论</h2>
+<p>在⽩盒 ReAct 组件插拔家族之外，我们系统调研了当前主流的⾮纯 ReAct 架构。</p>
+<h3 class="subsection-title">（⼀）精选纳⼊的⾮纯 ReAct 架构</h3>
+<h3>1. 带动态重规划的 Plan-and-Execute —— 锚定 Plan-and-Act （ICML 2025）</h3>
+<p><strong>选择原因：</strong>属于单 Agent 内部的模块化“规划–执⾏解耦”架构。它通过独⽴的 Planner（⾼层战略规划与每步动态重规划） 与 Executor（底层具体动作执⾏） 实现上下⽂隔离，并依靠动态更新的计划表本身承担隐式⼯作记忆。它完全满⾜单次在线多轮闭环且 100% ⽩盒可打桩，在控制流上与单层 ReAct 形成鲜明对照，同时极易⾃然暴露 M08 计划与决策不⼀ 、 C04 计划传递漏信息 、 M01 ⽆法正常结束 等独特受困模式。</p>
+<p><strong>最适基准：</strong>BrowseComp-Plus、AppWorld、GAIA2。</p>
+<h3>2. 代码即动作架构（Code-as-Action）—— 锚定 OpenHands (CodeActAgent) （ICML 2024 / ICLR 2025）</h3>
+<p><strong>选择原因：</strong>在多轮交互闭环基础上，将动作空间从⽆状态 JSON ⼯具调⽤升级为图灵完备的可执⾏代码 + 持久化有状态沙盒（Bash / IPython），实现了动作表达⼒与中间状态管理的质变。OpenHands 默认采⽤纯粹的单 Agent 模式（关闭⼦ Agent 委派与规则强制截断），且底层为原⽣ Event Stream 架构，100% ⽩盒易落盘。</p>
+<p><strong>最适基准：</strong>AppWorld（457 个 API 的 Python 沙盒调⽤）、Terminal-Bench 4.1（真实 Linux 容器实操）。</p>
+<h3>3. 显式因果信念图 + 状态机 —— 锚定 GoS (Graph of States)</h3>
+<p><strong>选择原因：</strong>专⻔⾯向溯因推理（Abductive Reasoning），通过“显式因果图（维护候选假设、置信度与证据依赖）+ 状态机（控制探索、评估与回溯）”构成多轮⽩盒闭环。它完美替代此前复查后不契合定义的 OpsAgent ，作为 RCA200的专项异构对照，⽤于检验“即便是显式建模信念图与状态机的诊断框架，在真实复杂排障中依然会在哪些组件上陷⼊受困”。</p>
+<p><strong>最适基准：</strong>RCA200。</p>
+<h3 class="subsection-title">（⼆）调研后明确排除的架构及原因</h3>
+<p>1. 开环⼀次性规划（ReWOO、静态 Plan-and-Solve）与⽆环固定流⽔线（含复查后移出的 OpsAgent ）：缺少根据中间观测持续更新信念的多轮⼯具交互闭环（例如 OpsAgent 在 RCA200 上为固定预处理 + 6 步串⾏流⽔线，0 次动态⼯具调⽤），其失败属于⼀次性规划失误或流⽔线错误传播，不符合 Belief Trapping 的持续受困定义。</p>
+<p>2. 树搜索架构（ToT / LATS / MCTS）：强依赖多分⽀并⾏采样与环境状态频繁回滚，在修改数据库、操作真实 Linux 容器、多轮客服对话等有副作⽤的⻓程环境中物理上⽆法落地，且产出的是⾮线性搜索树⽽⾮单次在线执⾏轨迹。</p>
+<p>3. 跨试次反思架构（Reﬂexion）：依赖整道题执⾏结束后由外部真值裁判判分，再清空环境重开下⼀轮（Cross-Trial 重考），偏离单次在线执⾏中的实时受困设定。</p>
+<p>4. 多智能体协作架构（AutoGen、MetaGPT、CrewAI 等）：其失效⼤量源于多⻆⾊间的通信协议失真、任务分配冲突与群体协调问题，超出当前聚焦的“单 Agent 系统内部 5 ⼤组件（Knowledge / Memory / Tools / Harness / LLM）”归因边界，适合作为后续⼯作的⾃然延伸（Future Work）。</p>
+<h2 id="compatibility">三、附：最终定型「7 确定架构 × 6 基准」适配矩阵</h2>
+<p><strong>图例：</strong>★ = 最适合 | ○ = 可兼容/次选 | — = 不适合</p>
+<div class="document-table-scroll" tabindex="0" role="region" aria-label="适配矩阵，可横向滚动"><table class="document-table"><thead><tr><th scope="col">Agent 架构</th><th scope="col">τ-Banking</th><th scope="col">RCA200</th><th scope="col">BrowseComp-Plus</th><th scope="col">AppWorld</th><th scope="col">Terminal-Bench 4.1</th><th scope="col">GAIA2</th></tr></thead><tbody><tr><th scope="row">ReAct + ACON  (ICML 2026)</th><td class="preferred">★ (已有)</td><td class="preferred">★</td><td class="preferred">★</td><td class="">○</td><td class="preferred">★</td><td class="">○</td></tr><tr><th scope="row">ReAct + A-MEM  (NeurIPS 2025)</th><td class="preferred">★</td><td class="preferred">★</td><td class="">—</td><td class="">○</td><td class="">—</td><td class="preferred">★</td></tr><tr><th scope="row">ReAct + HiAgent  (ACL 2025)</th><td class="preferred">★</td><td class="preferred">★</td><td class="">○</td><td class="">○</td><td class="preferred">★</td><td class="preferred">★</td></tr><tr><th scope="row">OpenHands (CodeActAgent)  (ICLR 2025)</th><td class="">—</td><td class="">○</td><td class="">—</td><td class="preferred">★</td><td class="preferred">★</td><td class="">○</td></tr><tr><th scope="row">Plan-and-Act  (ICML 2025)</th><td class="">○</td><td class="">—</td><td class="preferred">★</td><td class="preferred">★</td><td class="">—</td><td class="preferred">★</td></tr><tr><th scope="row">GoS  (Graph of States)</th><td class="">—</td><td class="preferred">★</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td></tr><tr><th scope="row">Codex  (⼯业灰盒参照)</th><td class="preferred">★ (已有)</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="preferred">★</td><td class="">—</td></tr></tbody></table></div></article></main>
+<footer class="shell footer"><a href="./">SoS-Bench</a><a href="documents/architecture.pdf" download>下载 PDF</a></footer></body></html>
