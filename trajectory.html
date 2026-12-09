@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f8f3"><title>SoS-Bench 轨迹数据结构规范（ trajectory v1.1 初版） · SoS-Bench</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="reader.css"></head>
+<body class="reader-page"><a class="skip-link" href="#document">跳到正文</a>
+<header class="masthead"><div class="shell masthead-inner"><a class="wordmark" href="./">SoS-Bench</a><nav aria-label="主导航"><a href="./#roadmap">研究排期</a><a href="./#collection">研究资料</a><a href="./#updates">推进日志</a></nav><a class="org-link" href="https://github.com/SoS-Bench">GitHub</a></div></header>
+<main class="reader-layout shell"><aside class="reader-sidebar"><a class="back-link" href="./#collection">全部研究资料</a><nav aria-label="文档目录"><a href="#principles">⼀、核⼼设计原则与边界约定</a><a href="#alignment">⼆、步号（ step_id ）切分与对⻬规则</a><a href="#json-example">三、JSON 结构示例（v1.1）</a><a href="#fields">四、字段定义与约定总表</a></nav><a class="pdf-link" href="documents/trajectory-v1.1.pdf">打开 PDF 原件</a></aside>
+<article class="document" id="document"><h1>SoS-Bench 轨迹数据结构规范（ trajectory v1.1 初版）</h1>
+<p class="doc-meta">SoS-Bench 统⼀数据格式设计 · 版本：v1.1 初版 · 更新⽇期：2026-12-09</p>
+<p>本⽂档定义 SoS-Bench 统⼀存储格式中 trajectory （交互主线模块） 的初版结构规范，⽤于⽀撑多 Benchmark、多 Agent框架的轨迹统⼀落盘、受困区间 [start_step, end_step] 标注、⾏为表现（ M01–M10 ）识别及纯轨迹消融实验。</p>
+<h2 id="principles">⼀、核⼼设计原则与边界约定</h2>
+<p>1. 纯推理 Agent 步序列： steps[] 严格以推理 Agent 的决策回合为单位编排连续 step_id （ 1..N ）；多轮对话任务中的⽤户模拟器回复视为外部反馈，直接作为 observation 整合进对应 Agent 步中。</p>
+<p>2. 开场对话按需记录： initial_messages 设为⾮必填（ list[dict] | null ）。带有开场寒暄与⾸轮⽤户提问的多轮任务（如 τ-Banking）完整记录于此；单轮⾮对话任务（如 RCA200、Terminal-Bench）直接置 null 或省略，任务指令归⼊外部 task_spec 。</p>
+<p>3. 动作与⼯具调⽤统⼀：API 调⽤、知识库检索、Shell 命令、Python 代码执⾏统⼀归⼊ action.kind = &quot;tool_call&quot; ，同⼀步并⾏发起的多个⼯具调⽤通过步内唯⼀ call_id 与对应 observations 精确配对。</p>
+<p>4. 纯净视⻆，与 system_logs 零耦合： observations[].content 仅保留 Agent 在该步实际看到的呈现内容；若发⽣记忆压缩或⼯具输出截断，原始未压缩⽂本统⼀归⼊对应的 system_logs 组件桶，确保实验⼀“屏蔽组件⽇志”消融零泄露；由system_logs 通过 step_id / call_id / obs_id 单向引⽤。</p>
+<h2 id="alignment">⼆、步号（ step_id ）切分与对⻬规则</h2>
+<div class="document-table-scroll" tabindex="0" role="region" aria-label="步号切分与对齐规则，可横向滚动"><table class="document-table specification-table"><thead><tr><th scope="col">交互场景</th><th scope="col">归并对⻬规则</th></tr></thead><tbody><tr><th scope="row">标准单步</th><td>推理 (thinking / thought / subgoal) → 动作 (action) → 观测 (observations) 构成 1个 step 。</td></tr><tr><th scope="row">并⾏多⼯具调⽤</th><td>同⼀次 Agent 决策并⾏触发多个⼯具调⽤时，归在同 1 个 step 内，使⽤ call_id （如 s1_c1 、s1_c2 ）与 observations[] 逐⼀绑定，不拆碎步号。</td></tr><tr><th scope="row">多轮⽤户交互</th><td>任务开场对话放 initial_messages （不占 step_id ）；任务中途 Agent 发出 user_reply 后，紧随其后的⽤户回复直接作为该步的 observations （source: &quot;user&quot; ）。</td></tr><tr><th scope="row">⽆效输出 / 解析失败</th><td>模型输出⽆法解析为合法动作时仍保留为 1 个 step （action.kind = &quot;invalid&quot; ，action.content 保存未解析原⽂），框架打回的纠错提示记⼊该步 observations （source:&quot;system_feedback&quot; ），不丢步、不跳号。</td></tr></tbody></table></div>
+<h2 id="json-example">三、JSON 结构示例（v1.1）</h2>
+<pre class="json-example"><code>{
+  <span class="json-string">&quot;trajectory&quot;</span>: {
+    <span class="json-string">&quot;initial_messages&quot;</span>: [
+      {
+        <span class="json-string">&quot;role&quot;</span>: <span class="json-string">&quot;assistant&quot;</span>,
+        <span class="json-string">&quot;content&quot;</span>: <span class="json-string">&quot;Hi! How can I help you today?&quot;</span>
+      },
+      {
+        <span class="json-string">&quot;role&quot;</span>: <span class="json-string">&quot;user&quot;</span>,
+        <span class="json-string">&quot;content&quot;</span>: <span class="json-string">&quot;Hey! I&#x27;m Bob Nakamoto, and I trade crypto full time...&quot;</span>
+      }
+    ],
+    <span class="json-string">&quot;steps&quot;</span>: [
+      {
+        <span class="json-string">&quot;step_id&quot;</span>: <span class="json-literal">1</span>,
+        <span class="json-string">&quot;duration_ms&quot;</span>: <span class="json-literal">2430</span>,
+        <span class="json-string">&quot;reasoning&quot;</span>: {
+          <span class="json-string">&quot;thinking&quot;</span>: <span class="json-string">&quot;...&quot;</span>,
+          <span class="json-string">&quot;thought&quot;</span>: <span class="json-string">&quot;...&quot;</span>,
+          <span class="json-string">&quot;subgoal&quot;</span>: <span class="json-literal">null</span>
+        },
+        <span class="json-string">&quot;action&quot;</span>: {
+          <span class="json-string">&quot;kind&quot;</span>: <span class="json-string">&quot;tool_call&quot;</span>,
+          <span class="json-string">&quot;content&quot;</span>: <span class="json-literal">null</span>,
+          <span class="json-string">&quot;tool_calls&quot;</span>: [
+            {
+              <span class="json-string">&quot;call_id&quot;</span>: <span class="json-string">&quot;s1_c1&quot;</span>,
+              <span class="json-string">&quot;tool_name&quot;</span>: <span class="json-string">&quot;KB_search&quot;</span>,
+              <span class="json-string">&quot;arguments&quot;</span>: {
+                <span class="json-string">&quot;query&quot;</span>: <span class="json-string">&quot;credit card foreign transaction fee&quot;</span>
+              }
+            }
+          ]
+        },
+        <span class="json-string">&quot;observations&quot;</span>: [
+          {
+            <span class="json-string">&quot;obs_id&quot;</span>: <span class="json-string">&quot;s1_o1&quot;</span>,
+            <span class="json-string">&quot;call_id&quot;</span>: <span class="json-string">&quot;s1_c1&quot;</span>,
+            <span class="json-string">&quot;source&quot;</span>: <span class="json-string">&quot;tool&quot;</span>,
+            <span class="json-string">&quot;tool_name&quot;</span>: <span class="json-string">&quot;KB_search&quot;</span>,
+            <span class="json-string">&quot;status&quot;</span>: <span class="json-string">&quot;success&quot;</span>,
+            <span class="json-string">&quot;error_type&quot;</span>: <span class="json-literal">null</span>,
+            <span class="json-string">&quot;content&quot;</span>: <span class="json-string">&quot;...&quot;</span>
+          }
+        ],
+        <span class="json-string">&quot;usage&quot;</span>: {
+          <span class="json-string">&quot;prompt_tokens&quot;</span>: <span class="json-literal">3921</span>,
+          <span class="json-string">&quot;completion_tokens&quot;</span>: <span class="json-literal">297</span>,
+          <span class="json-string">&quot;reasoning_tokens&quot;</span>: <span class="json-literal">180</span>
+        }
+      }
+    ]
+  }
+}</code></pre>
+<h2 id="fields">四、字段定义与约定总表</h2>
+<div class="document-table-scroll" tabindex="0" role="region" aria-label="字段定义与约定总表，可横向滚动"><table class="document-table specification-table field-definitions"><thead><tr><th scope="col">字段路径</th><th scope="col">类型</th><th scope="col">必填</th><th scope="col">含义与约定</th></tr></thead><tbody><tr><th scope="row">initial_messages[]</th><td>list[dict] |null</td><td>否</td><td>进⼊ Agent 第 1 步推理之前的完整开场对话（⽆开场对话的基准如RCA200 为 null ）。每项含 role （&quot;assistant&quot; | &quot;user&quot; ）和 content （str ）。</td></tr><tr><th scope="row">steps[]</th><td>list[dict]</td><td>是</td><td>纯推理 Agent 的决策回合列表。</td></tr><tr><th scope="row">steps[].step_id</th><td>int</td><td>是</td><td>从 1 开始连续递增的整数步号；所有受困区间 [start_step,end_step] 和证据引⽤的核⼼锚点。</td></tr><tr><th scope="row">steps[].duration_ms</th><td>int | null</td><td>否</td><td>本步耗时（毫秒），灰盒拿不到时为 null ，供实验⼆效率统计。</td></tr><tr><th scope="row">steps[].reasoning.thinking</th><td>str | null</td><td>否</td><td>模型原⽣内部思考链（如 reasoning_content ），⾮思考模型或灰盒不可⻅时为 null 。</td></tr><tr><th scope="row">steps[].reasoning.thought</th><td>str | null</td><td>否</td><td>框架显式输出的 Thought / Plan ⽂本，⽆则为 null 。</td></tr><tr><th scope="row">steps[].reasoning.subgoal</th><td>str | null</td><td>否</td><td>当前活跃⼦⽬标、计划步骤或状态机阶段名（如 HiAgent / Plan-and-Act / GoS），⽆则为 null 。</td></tr><tr><th scope="row">steps[].action.kind</th><td>enum</td><td>是</td><td>&quot;tool_call&quot; （含 API、KB 检索、Shell、代码执⾏）|&quot;user_reply&quot; （中途向⽤户发⾔/追问）|&quot;final_answer&quot; （提交最终结论）| &quot;terminate&quot; （显式结束⽆新输出）| &quot;invalid&quot; （LLM 输出解析失败）。</td></tr><tr><th scope="row">steps[].action.content</th><td>str | null</td><td>否</td><td>user_reply / final_answer 正⽂；调⼯具附带⽂本；或kind == &quot;invalid&quot; 时保底存 LLM 未解析原⽂。</td></tr><tr><th scope="row">steps[].action.tool_calls[]</th><td>list[dict]</td><td>是</td><td>本步发起的 1 个或多个并⾏⼯具调⽤（⾮ tool_call 时为空数组[] ）。每项含 call_id （如 &quot;s1_c1&quot; ）、tool_name（str ）、arguments （dict | str ）。</td></tr><tr><th scope="row">steps[].observations[]</th><td>list[dict]</td><td>是</td><td>本步动作触发的全部外部反馈（终结步⽆反馈时为 [] ）。</td></tr><tr><th scope="row">...observations[].obs_id</th><td>str</td><td>是</td><td>步内唯⼀观测 ID（如 &quot;s1_o1&quot; ），供 system_logs 单向关联及证据精确引⽤。</td></tr><tr><th scope="row">...observations[].call_id</th><td>str | null</td><td>否</td><td>⼯具返回时精确绑定 action.tool_calls[].call_id ；⽤户回复或系统反馈时为 null 。</td></tr><tr><th scope="row">...observations[].source</th><td>enum</td><td>是</td><td>&quot;tool&quot; （⼯具/代码/Shell 返回）| &quot;user&quot; （⽤户模拟器回复）|&quot;system_feedback&quot; （框架直接反馈的格式纠错或限制提示）。</td></tr><tr><th scope="row">...observations[].tool_name</th><td>str | null</td><td>否</td><td>source == &quot;tool&quot; 时填写⼯具名，其余为 null 。</td></tr><tr><th scope="row">...observations[].status</th><td>enum</td><td>是</td><td>&quot;success&quot; | &quot;error&quot; | &quot;timeout&quot; | &quot;empty&quot; （user 回复默认 &quot;success&quot; ）。</td></tr><tr><th scope="row">...observations[].error_type</th><td>str | null</td><td>否</td><td>失败时的标准化错误类别（如&quot;invalid_args&quot; 、&quot;tool_not_found&quot; 、&quot;exec_error&quot; ），成功时为 null 。</td></tr><tr><th scope="row">...observations[].content</th><td>str</td><td>是</td><td>Agent 在本步实际看到的呈现⽂本（若被记忆层压缩或⼯具层截断，原始版统⼀归⼊对应组件桶 system_logs ）。</td></tr><tr><th scope="row">steps[].usage</th><td>dict | null</td><td>否</td><td>prompt_tokens 、completion_tokens 、reasoning_tokens ，拿不到时对应⼦字段或整体为 null 。</td></tr></tbody></table></div></article></main>
+<footer class="shell footer"><a href="./">SoS-Bench</a><a href="documents/trajectory-v1.1.pdf" download>下载 PDF</a></footer></body></html>

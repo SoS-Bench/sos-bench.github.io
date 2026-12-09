@@ -164,3 +164,5 @@ h1, h2, h3, p, figure { margin: 0; }
 @media(max-width:49rem) { .publication-grid { grid-template-columns: minmax(0,1fr); } .publication { min-height: 20rem; } }
 @media(max-width:32rem) { .masthead nav { flex-wrap: wrap; gap: .6rem 1rem; } }
 @media(prefers-reduced-motion:reduce) { .publication { transition: none; } }
+.trajectory-publication { grid-column: 1 / -1; min-height: 18rem; background: #eff2e9; color: #173b28; border: 1px solid #d6dfcf; }
+.trajectory-publication h3 { margin-block: 1rem; }
