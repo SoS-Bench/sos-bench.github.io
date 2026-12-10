@@ -78,10 +78,9 @@
     <section class="section weekly-todo" id="weekly-todo" aria-labelledby="weekly-todo-title">
       <div class="section-header"><h2 id="weekly-todo-title">下周核心 ToDo</h2><p><time datetime="2026-12-14">2026.12.14</time> – <time datetime="2026-12-20">12.20</time></p></div>
       <ol class="todo-list">
-        <li><article><h3>实现并适配规划的 Agent 框架（同步埋点 <code>system_logs</code>）</h3><p>完成 <code>ReAct+ACON</code>、<code>ReAct+A-MEM</code>、<code>ReAct+HiAgent</code>、<code>OpenHands (CodeActAgent)</code>（关闭默认强制截断与子 Agent 委派）、<code>Plan-and-Act</code>、<code>GoS</code> 的实现与适配（连同已有 <code>Codex</code>），确保各框架在运行时按规范完整落盘组件日志。</p></article></li>
-        <li><article><h3>每个 Benchmark × 对应框架跑通小规模 Demo 试跑</h3><p>每个基准选取 3–5 条 <code>Dev</code> 任务跑通，采集初版试跑轨迹。</p></article></li>
-        <li><article><h3>完成运行日志完整性体检 &amp; 编写统一转换校验脚本</h3><p>核查各白盒框架 5 大组件日志是否完整可归因（压缩前原文、记忆卡片读写/演化/召回、子目标折叠、计划 diff、因果图状态、每步上下文审计等），并实现原生日志到统一格式的转换与校验。</p></article></li>
-        <li><article><h3>开展试跑轨迹 4 维质量体检并拍板正式采集规模</h3><p>评估试跑样本的① 健康通过率、② 自然 Belief Trapping 出现率与多样性（覆盖四象限）、③ 组件日志可归因性、④ 单题平均步数 / Token / 成本，据此最终拍板正式批量采集的数量与预算。</p></article></li>
+<li><article><h3>打通「轨迹采集 → 人工打标 → 轨迹打分」端到端链路</h3><div class="todo-subtasks"><section><h4>1.1 明确 SoS-Bench 的输入结构与输出结构</h4><p>确定 Input Schema（给诊断方法看的输入信息：任务描述、统一 trajectory等，严格隐藏原题标准答案与评测结果）；</p><p>确定 Output / Ground Truth Schema（诊断输出与人工标注的统一字段：has_trapping、受困区间 [start_step, end_step]、具体行为 M01–M10、组件根因 C等）。</p></section><section><h4>1.2 完成 5–6 个典型 Case 的人工试标</h4><p>从已有轨迹中挑选 5–6 条代表性 Case（覆盖典型受困与正常样本），按上述 Schema 完成人工试标</p></section><section><h4>1.3 设计并跑通简易初版 [0, 100] 连续评分器（v0.1）</h4><p>设计涵盖受困检测、区间重合度、行为分类、组件归因的初版 [0, 100] 连续打分规则；</p><p>在这 5–6 个已标 Case 上跑通端到端打分验证。</p></section></div></article></li>
+<li><article><h3>探索并设计实验二（组件修复与重跑验证）的闭环方案</h3><div class="todo-subtasks"><section><h4>2.1 调研并对比防泄题、保泛化性的实验二验证思路</h4><p>核心解决“在已有轨迹上修复并重跑，容易被质疑根据答案改架构、缺乏泛化性”的问题；</p><p>重点探索多种候选机制的可行性（例如：将任务集做 Train / Test 划分，仅基于训练集轨迹诊断与修复、在未见测试集重跑；或跨任务/跨子领域迁移验证；以及约束修复必须为通用组件级机制改进等）。形成实验二初步闭环设计方案</p></section></div></article></li>
+<li><article><h3>设计后续 LLM 大规模标注 Pipeline 与注意事项</h3><div class="todo-subtasks"><section><h4>3.1 梳理初步的 LLM 规模化标注 Pipeline</h4><p>设计从原始轨迹池到高质量数据集的初步流水线（如：四象限批量粗筛 → 分阶段 LLM 预标注〔区间与 M → 组件日志核查与 C〕→ 一致性/置信度过滤 → 争议样本人工复核与仲裁）。</p></section><section><h4>3.2 明确规模化标注的关键注意事项与质控规范</h4><p>梳理关键防踩坑细则：如严防原题答案泄露、长轨迹上下文截断处理、正常样本比例与误报校准以及人工抽检一致性（IAA）评估方式。</p></section></div></article></li>
       </ol>
     </section>
 
@@ -190,7 +189,7 @@
       <div class="section-header"><h2 id="updates-title">推进日志</h2></div>
       <article class="update">
         <time datetime="2026-12-10">2026.12.10</time>
-        <div><h3>新增下周核心 ToDo</h3><p>发布 12 月 14–20 日任务安排，覆盖框架适配与日志埋点、Dev 试跑、日志完整性与转换校验、轨迹质量评估及采集规模决策。</p><a class="deliverable-link" href="#weekly-todo">查看下周安排</a></div>
+        <div><h3>更新下周核心 ToDo</h3><p>更新 12 月 14–20 日安排，聚焦轨迹采集、人工打标与评分的端到端链路，实验二闭环设计，以及 LLM 规模化标注 Pipeline 与质控规范。</p><a class="deliverable-link" href="#weekly-todo">查看下周安排</a></div>
       </article>
       <article class="update">
         <time datetime="2026-12-09">2026.12.09</time>

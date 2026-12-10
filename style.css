@@ -175,3 +175,7 @@ h1, h2, h3, p, figure { margin: 0; }
 .todo-list p { color: var(--muted); font-size: 1rem; line-height: 1.9; text-wrap: pretty; }
 .todo-list code { font: .93em/1.65 "SFMono-Regular", Consolas, monospace; overflow-wrap: anywhere; color: #214c35; }
 @media(max-width:49rem) { .todo-list article { grid-template-columns: minmax(0, 1fr); gap: .65rem; } .todo-list > li { padding-block: 1.35rem; } }
+.todo-subtasks { min-width: 0; }
+.todo-subtasks section + section { margin-top: 1.6rem; }
+.todo-subtasks h4 { margin: 0 0 .45rem; font-size: 1rem; line-height: 1.8; font-weight: 600; }
+.todo-subtasks p + p { margin-top: .5rem; }
