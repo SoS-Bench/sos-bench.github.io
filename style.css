@@ -166,3 +166,12 @@ h1, h2, h3, p, figure { margin: 0; }
 @media(prefers-reduced-motion:reduce) { .publication { transition: none; } }
 .trajectory-publication { grid-column: 1 / -1; min-height: 18rem; background: #eff2e9; color: #173b28; border: 1px solid #d6dfcf; }
 .trajectory-publication h3 { margin-block: 1rem; }
+.todo-list { margin: 0; padding-left: 1.55rem; }
+.todo-list > li { padding: 1.6rem 0 1.6rem .65rem; border-top: 1px solid var(--line); }
+.todo-list > li:last-child { border-bottom: 1px solid var(--line); }
+.todo-list > li::marker { color: var(--green); font-weight: 600; font-variant-numeric: tabular-nums; }
+.todo-list article { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: 1rem 3rem; }
+.todo-list h3 { font-size: 1.12rem; line-height: 1.8; font-weight: 600; color: #214c35; text-wrap: pretty; }
+.todo-list p { color: var(--muted); font-size: 1rem; line-height: 1.9; text-wrap: pretty; }
+.todo-list code { font: .93em/1.65 "SFMono-Regular", Consolas, monospace; overflow-wrap: anywhere; color: #214c35; }
+@media(max-width:49rem) { .todo-list article { grid-template-columns: minmax(0, 1fr); gap: .65rem; } .todo-list > li { padding-block: 1.35rem; } }

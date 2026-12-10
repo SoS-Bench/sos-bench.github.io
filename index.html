@@ -15,6 +15,7 @@
       <a class="wordmark" href="#" aria-label="SoS-Bench 首页"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SoS-Bench</a>
       <nav aria-label="主导航">
         <a href="#roadmap">研究排期</a>
+        <a href="#weekly-todo">下周 ToDo</a>
         <a href="#milestones">阶段产出</a>
         <a href="#collection">研究资料</a>
         <a href="#updates">推进日志</a>
@@ -72,6 +73,16 @@
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section class="section weekly-todo" id="weekly-todo" aria-labelledby="weekly-todo-title">
+      <div class="section-header"><h2 id="weekly-todo-title">下周核心 ToDo</h2><p><time datetime="2026-12-14">2026.12.14</time> – <time datetime="2026-12-20">12.20</time></p></div>
+      <ol class="todo-list">
+        <li><article><h3>实现并适配规划的 Agent 框架（同步埋点 <code>system_logs</code>）</h3><p>完成 <code>ReAct+ACON</code>、<code>ReAct+A-MEM</code>、<code>ReAct+HiAgent</code>、<code>OpenHands (CodeActAgent)</code>（关闭默认强制截断与子 Agent 委派）、<code>Plan-and-Act</code>、<code>GoS</code> 的实现与适配（连同已有 <code>Codex</code>），确保各框架在运行时按规范完整落盘组件日志。</p></article></li>
+        <li><article><h3>每个 Benchmark × 对应框架跑通小规模 Demo 试跑</h3><p>每个基准选取 3–5 条 <code>Dev</code> 任务跑通，采集初版试跑轨迹。</p></article></li>
+        <li><article><h3>完成运行日志完整性体检 &amp; 编写统一转换校验脚本</h3><p>核查各白盒框架 5 大组件日志是否完整可归因（压缩前原文、记忆卡片读写/演化/召回、子目标折叠、计划 diff、因果图状态、每步上下文审计等），并实现原生日志到统一格式的转换与校验。</p></article></li>
+        <li><article><h3>开展试跑轨迹 4 维质量体检并拍板正式采集规模</h3><p>评估试跑样本的① 健康通过率、② 自然 Belief Trapping 出现率与多样性（覆盖四象限）、③ 组件日志可归因性、④ 单题平均步数 / Token / 成本，据此最终拍板正式批量采集的数量与预算。</p></article></li>
+      </ol>
     </section>
 
     <section class="section milestones" id="milestones" aria-labelledby="milestones-title">
@@ -177,6 +188,10 @@
 
     <section class="section updates" id="updates" aria-labelledby="updates-title">
       <div class="section-header"><h2 id="updates-title">推进日志</h2></div>
+      <article class="update">
+        <time datetime="2026-12-10">2026.12.10</time>
+        <div><h3>新增下周核心 ToDo</h3><p>发布 12 月 14–20 日任务安排，覆盖框架适配与日志埋点、Dev 试跑、日志完整性与转换校验、轨迹质量评估及采集规模决策。</p><a class="deliverable-link" href="#weekly-todo">查看下周安排</a></div>
+      </article>
       <article class="update">
         <time datetime="2026-12-09">2026.12.09</time>
         <div><h3>更新研究文档</h3><p><a href="trajectory.html">SoS-Bench 轨迹数据结构规范（trajectory v1.1 初版）</a></p><p>SoS-Bench 轨迹采集选型说明：Benchmark 与 Agent 框架</p><p>SoS-Bench Agent 架构选型分析与 Benchmark 适配矩阵</p><a class="deliverable-link" href="#collection">阅读研究文档</a></div>
