@@ -33,7 +33,7 @@
     npm test
     npm run preview
 
-本机若只有 Node 可执行文件，也可以依次运行 node scripts/build.mjs、node --test scripts/auth.test.mjs，以及 python3 -m http.server 8135 --bind 127.0.0.1 --directory dist。
+本机若只有 Node 可执行文件，也可以依次运行 node scripts/build.mjs、node --test scripts/*.test.mjs，以及 python3 -m http.server 8135 --bind 127.0.0.1 --directory dist。
 
 打开 http://127.0.0.1:8135 。预览服务器必须仅指向 dist，避免通过 HTTP 暴露 protected 和账号文件。生产环境使用 HTTPS。当前组织站按根路径 https://sos-bench.github.io/ 配置。
 
