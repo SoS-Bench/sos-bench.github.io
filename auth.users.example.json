@@ -1,0 +1,5 @@
+{
+  "users": [
+    {"username": "replace-with-your-account", "password": "REPLACE_WITH_A_UNIQUE_RANDOM_PASSWORD_AT_LEAST_16_CHARACTERS"}
+  ]
+}

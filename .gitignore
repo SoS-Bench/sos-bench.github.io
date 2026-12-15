@@ -1,0 +1,5 @@
+auth.users.local.json
+protected/
+dist/
+.auth-build-*
+node_modules/
