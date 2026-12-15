@@ -44,5 +44,8 @@ test('no plaintext leaks and all original files survive encryption',async()=>{
  const scoringShell=await readFile(new URL('../dist/scoring.html',import.meta.url));
  assert.deepEqual(scoringShell,await readFile(new URL('../dist/index.html',import.meta.url)));
  assert(!scoringShell.includes(Buffer.from('data-reference-score')));
+ for (const route of Object.keys(bundle.files).filter(path=>path.endsWith('.html'))) {
+  assert.deepEqual(await readFile(new URL('../dist/'+route,import.meta.url)),scoringShell);
+ }
  for(const [path,data] of Object.entries(bundle.files))assert.deepEqual(Buffer.from(data,'base64'),await readFile(new URL('../protected/'+path,import.meta.url)));
 });
