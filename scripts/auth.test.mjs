@@ -37,6 +37,12 @@ test('no plaintext leaks and all original files survive encryption',async()=>{
  const cipher=await readFile(new URL('../dist/payload.bin',import.meta.url));
  const plaintext=await open(key,{iv:manifest.payloadIV,data:b64(cipher)},manifest.buildId+':payload');
  const bundle=JSON.parse(new TextDecoder().decode(plaintext));
- assert.equal(Object.keys(bundle.files).length,11);
+ const sourceFiles = await readdir(new URL('../protected/',import.meta.url), {recursive:true,withFileTypes:true});
+ assert.equal(Object.keys(bundle.files).length,sourceFiles.filter(entry=>entry.isFile()).length);
+ assert(bundle.files['scoring.html'] && bundle.files['scoring.css'] && bundle.files['scoring.js']);
+ assert(!Object.keys(bundle.files).some(path=>path.includes('评分规则') && path.endsWith('.pdf')));
+ const scoringShell=await readFile(new URL('../dist/scoring.html',import.meta.url));
+ assert.deepEqual(scoringShell,await readFile(new URL('../dist/index.html',import.meta.url)));
+ assert(!scoringShell.includes(Buffer.from('data-reference-score')));
  for(const [path,data] of Object.entries(bundle.files))assert.deepEqual(Buffer.from(data,'base64'),await readFile(new URL('../protected/'+path,import.meta.url)));
 });
