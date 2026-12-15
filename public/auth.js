@@ -3,11 +3,7 @@ const sessionName='sos-session-v1',failureName='sos-login-failures';
 const login=document.querySelector('#login'),workspace=document.querySelector('#workspace'),reader=document.querySelector('#reader');
 const form=document.querySelector('#form'),submit=document.querySelector('#submit'),status=document.querySelector('#status');
 const nonce=document.querySelector('meta[http-equiv="Content-Security-Policy"]').content.match(/nonce-([^']+)/)[1];
-let bundle=null,key=null,generation=0,busy=false,urls=[],timer;
-const response=await fetch('/auth-manifest.json',{cache:'no-store'});
-if(!response.ok) throw Error('Cannot load authentication manifest');
-const manifest=await response.json();
-if(manifest.version!==1||!manifest.users.length) throw Error('Unsupported authentication format');
+let bundle=null,key=null,generation=0,busy=false,ready=false,urls=[],timer,manifest;
 function cleanup(){
  generation++;
  reader.srcdoc='';
@@ -34,8 +30,8 @@ function failures(){
 function updateSubmit(){
  clearTimeout(timer);
  const remaining=Math.max(0,Math.ceil((failures().until-Date.now())/1000));
- submit.disabled=busy||remaining>0;
- submit.textContent=busy?'正在解密…':remaining?'请稍后重试（'+remaining+'秒）':'登录';
+ submit.disabled=!ready||busy||remaining>0;
+ submit.textContent=!ready?'正在加载…':busy?'正在解密…':remaining?'请稍后重试（'+remaining+'秒）':'登录';
  if(remaining)timer=setTimeout(updateSubmit,1000);
 }
 function blob(data,type){
@@ -118,7 +114,7 @@ window.addEventListener('message',event=>{
 });
 window.addEventListener('popstate',render);
 form.addEventListener('submit',async event=>{
- event.preventDefault();if(busy||failures().until>Date.now())return;
+ event.preventDefault();if(!ready||busy||failures().until>Date.now())return;
  busy=true;status.textContent='';updateSubmit();
  const token=generation;let raw;
  try{
@@ -136,6 +132,17 @@ form.addEventListener('submit',async event=>{
  }
 });
 updateSubmit();
+try{
+ const response=await fetch('/auth-manifest.json',{cache:'no-store'});
+ if(!response.ok)throw Error('Cannot load authentication manifest');
+ manifest=await response.json();
+ if(manifest.version!==1||!manifest.users.length)throw Error('Unsupported authentication format');
+ ready=true;updateSubmit();
+}catch{
+ status.textContent='登录服务暂时不可用，请刷新重试';
+ submit.textContent='暂时无法登录';
+ throw Error('Authentication initialization failed');
+}
 try{
  const saved=JSON.parse(sessionStorage.getItem(sessionName));
  if(saved?.buildId===manifest.buildId){
